@@ -8,6 +8,8 @@ export interface ReflectionPrompt {
   id: string;
   label: string;
   value: string;
+  heading?: string;
+  subheading?: string;
 }
 
 export interface ReflectionData {
@@ -47,11 +49,27 @@ export const MODULES: ReflectionModule[] = [
     id: 'together-2025',
     title: 'Together. This year.',
     prompts: [
-      { id: 'shared-experiences', label: 'Shared experiences', value: '' },
-      { id: 'favorite-moments', label: 'Favorite moments', value: '' },
-      { id: 'challenges', label: 'Challenges we faced', value: '' },
-      { id: 'growth', label: 'How we grew together', value: '' },
-      { id: 'future-plans', label: 'Plans for the future', value: '' },
+      { id: 'intro', label: 'What was this year about for you and your relationship? Answer together.', value: '' },
+      { id: 'rituals', label: 'Rituals', value: '' },
+      { id: 'sex', label: 'Sex', value: '' },
+      { id: 'conflicts', label: 'Conflicts', value: '' },
+      { id: 'shared-decisions', label: 'Shared decisions', value: '' },
+      { id: 'trips-activities', label: 'Trips and activities', value: '' },
+      { id: 'holidays-events', label: 'Holidays and important events', value: '' },
+      { id: 'new-jokes', label: 'New jokes only the two of you understand', value: '' },
+      { id: 'gifts', label: 'Gifts you gave each other', value: '' },
+      { id: 'new-things', label: 'New things, purchases', value: '' },
+      {
+        id: 'unusual-places',
+        label: 'Unusual places where we had sex',
+        value: '',
+        heading: 'This year. You and your sexuality.',
+        subheading: 'Fill this out together.'
+      },
+      { id: 'something-new', label: 'Something new we tried', value: '' },
+      { id: 'most-often', label: 'What we did most often — and enjoyed', value: '' },
+      { id: 'silly-moment', label: 'A silly moment', value: '' },
+      { id: 'missing', label: 'What was missing in our sex life', value: '' },
     ],
   },
   {

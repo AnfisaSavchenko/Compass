@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   TextInput,
   Pressable,
   SafeAreaView,
@@ -12,7 +11,7 @@ import {
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useFonts } from 'expo-font';
-import { MODULES, ReflectionModule } from '@/types/reflection';
+import { MODULES, ReflectionModule, ReflectionPrompt } from '@/types/reflection';
 import { loadReflectionData, updatePromptAnswer } from '@/utils/storage';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -20,8 +19,9 @@ export default function ReflectionScreen() {
   const router = useRouter();
   const { moduleId } = useLocalSearchParams<{ moduleId: string }>();
   const [module, setModule] = useState<ReflectionModule | null>(null);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<{ [key: string]: string }>({});
-  const [focusedPrompt, setFocusedPrompt] = useState<string | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
 
   const [fontsLoaded] = useFonts({
     'Lora-Regular': require('../../assets/fonts/Lora-Regular.ttf'),
@@ -48,9 +48,29 @@ export default function ReflectionScreen() {
     }
   };
 
+  const handleNext = () => {
+    if (module && currentQuestionIndex < module.prompts.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    }
+  };
+
+  const handleComplete = () => {
+    router.back();
+  };
+
   if (!fontsLoaded || !module) {
     return null;
   }
+
+  const currentPrompt: ReflectionPrompt = module.prompts[currentQuestionIndex];
+  const isFirstQuestion = currentQuestionIndex === 0;
+  const isLastQuestion = currentQuestionIndex === module.prompts.length - 1;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -69,40 +89,93 @@ export default function ReflectionScreen() {
           >
             <Ionicons name="arrow-back" size={24} color="#212121" />
           </Pressable>
-          <Text style={styles.title}>{module.title}</Text>
+          <View style={styles.headerTextContainer}>
+            <Text style={styles.title}>{module.title}</Text>
+            <Text style={styles.questionCounter}>
+              {currentQuestionIndex + 1} / {module.prompts.length}
+            </Text>
+          </View>
         </View>
 
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {module.prompts.map((prompt, index) => (
-            <View key={prompt.id} style={styles.promptContainer}>
-              <Text style={styles.promptLabel}>{prompt.label}</Text>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  focusedPrompt === prompt.id && styles.textInputFocused,
-                ]}
-                value={answers[prompt.id] || ''}
-                onChangeText={(text) => handleAnswerChange(prompt.id, text)}
-                onFocus={() => setFocusedPrompt(prompt.id)}
-                onBlur={() => setFocusedPrompt(null)}
-                placeholder="Your thoughts here..."
-                placeholderTextColor="#A0A0A0"
-                multiline
-                numberOfLines={6}
-                textAlignVertical="top"
-                returnKeyType="default"
-                blurOnSubmit={false}
-              />
+        <View style={styles.contentContainer}>
+          {currentPrompt.heading && (
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionHeading}>{currentPrompt.heading}</Text>
+              {currentPrompt.subheading && (
+                <Text style={styles.sectionSubheading}>{currentPrompt.subheading}</Text>
+              )}
             </View>
-          ))}
+          )}
 
-          <View style={styles.bottomSpacer} />
-        </ScrollView>
+          <Text style={styles.promptLabel}>{currentPrompt.label}</Text>
+
+          <TextInput
+            style={[styles.textInput, isFocused && styles.textInputFocused]}
+            value={answers[currentPrompt.id] || ''}
+            onChangeText={(text) => handleAnswerChange(currentPrompt.id, text)}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            placeholder="Your thoughts here..."
+            placeholderTextColor="#A0A0A0"
+            multiline
+            numberOfLines={10}
+            textAlignVertical="top"
+            returnKeyType="default"
+            blurOnSubmit={false}
+          />
+        </View>
+
+        <View style={styles.navigationContainer}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.navButton,
+              styles.previousButton,
+              isFirstQuestion && styles.navButtonDisabled,
+              pressed && !isFirstQuestion && styles.navButtonPressed,
+            ]}
+            onPress={handlePrevious}
+            disabled={isFirstQuestion}
+          >
+            <Ionicons
+              name="chevron-back"
+              size={20}
+              color={isFirstQuestion ? '#A0A0A0' : '#212121'}
+            />
+            <Text
+              style={[
+                styles.navButtonText,
+                isFirstQuestion && styles.navButtonTextDisabled,
+              ]}
+            >
+              Previous
+            </Text>
+          </Pressable>
+
+          {isLastQuestion ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.navButton,
+                styles.completeButton,
+                pressed && styles.navButtonPressed,
+              ]}
+              onPress={handleComplete}
+            >
+              <Text style={styles.completeButtonText}>Complete</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              style={({ pressed }) => [
+                styles.navButton,
+                styles.nextButton,
+                pressed && styles.navButtonPressed,
+              ]}
+              onPress={handleNext}
+            >
+              <Text style={styles.navButtonText}>Next</Text>
+              <Ionicons name="chevron-forward" size={20} color="#212121" />
+            </Pressable>
+          )}
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -138,27 +211,50 @@ const styles = StyleSheet.create({
   backButtonPressed: {
     opacity: 0.6,
   },
+  headerTextContainer: {
+    flex: 1,
+  },
   title: {
     fontFamily: 'Lora-Regular',
-    fontSize: 24,
+    fontSize: 22,
     color: '#212121',
-    flex: 1,
+    marginBottom: 2,
   },
-  scrollView: {
-    flex: 1,
+  questionCounter: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: '#212121',
+    opacity: 0.6,
   },
-  scrollContent: {
+  contentContainer: {
+    flex: 1,
     paddingHorizontal: 24,
     paddingTop: 8,
   },
-  promptContainer: {
-    marginBottom: 28,
+  sectionHeader: {
+    marginBottom: 24,
+    paddingVertical: 16,
+    borderBottomWidth: 2,
+    borderBottomColor: '#212121',
+  },
+  sectionHeading: {
+    fontFamily: 'Lora-Regular',
+    fontSize: 26,
+    color: '#212121',
+    marginBottom: 6,
+  },
+  sectionSubheading: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    color: '#212121',
+    opacity: 0.7,
   },
   promptLabel: {
     fontFamily: 'Lora-Regular',
-    fontSize: 18,
+    fontSize: 20,
     color: '#212121',
-    marginBottom: 12,
+    marginBottom: 16,
+    lineHeight: 28,
   },
   textInput: {
     fontFamily: 'Inter-Regular',
@@ -169,13 +265,63 @@ const styles = StyleSheet.create({
     borderColor: '#212121',
     borderRadius: 20,
     padding: 16,
-    minHeight: 120,
+    minHeight: 200,
     lineHeight: 24,
   },
   textInputFocused: {
     borderWidth: 4,
   },
-  bottomSpacer: {
-    height: 100,
+  navigationContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+    gap: 12,
+  },
+  navButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F8F5F2',
+    borderWidth: 3,
+    borderColor: '#212121',
+    borderRadius: 25,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    gap: 6,
+    flex: 1,
+  },
+  previousButton: {
+    maxWidth: '48%',
+  },
+  nextButton: {
+    maxWidth: '48%',
+  },
+  completeButton: {
+    maxWidth: '48%',
+    backgroundColor: '#212121',
+  },
+  navButtonPressed: {
+    opacity: 0.7,
+    transform: [{ scale: 0.98 }],
+  },
+  navButtonDisabled: {
+    borderColor: '#E0E0E0',
+    opacity: 0.4,
+  },
+  navButtonText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    color: '#212121',
+    fontWeight: '600',
+  },
+  navButtonTextDisabled: {
+    color: '#A0A0A0',
+  },
+  completeButtonText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    color: '#F8F5F2',
+    fontWeight: '600',
   },
 });
