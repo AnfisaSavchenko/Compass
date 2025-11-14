@@ -22,6 +22,7 @@ export default function ReflectionScreen() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<{ [key: string]: string }>({});
   const [isFocused, setIsFocused] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
   const [fontsLoaded] = useFonts({
     'Lora-Regular': require('../../assets/fonts/Lora-Regular.ttf'),
@@ -66,6 +67,46 @@ export default function ReflectionScreen() {
 
   if (!fontsLoaded || !module) {
     return null;
+  }
+
+  // Show intro screen if module has intro text and user hasn't started yet
+  if (showIntro && module.introText) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.backButton,
+                pressed && styles.backButtonPressed,
+              ]}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={24} color="#212121" />
+            </Pressable>
+            <View style={styles.headerTextContainer}>
+              <Text style={styles.title}>{module.title}</Text>
+            </View>
+          </View>
+
+          <View style={styles.introContainer}>
+            <Text style={styles.introText}>{module.introText}</Text>
+          </View>
+
+          <View style={styles.introButtonContainer}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.introButton,
+                pressed && styles.navButtonPressed,
+              ]}
+              onPress={() => setShowIntro(false)}
+            >
+              <Text style={styles.introButtonText}>Begin</Text>
+            </Pressable>
+          </View>
+        </View>
+      </SafeAreaView>
+    );
   }
 
   const currentPrompt: ReflectionPrompt = module.prompts[currentQuestionIndex];
@@ -321,6 +362,40 @@ const styles = StyleSheet.create({
   completeButtonText: {
     fontFamily: 'Inter-Regular',
     fontSize: 16,
+    color: '#F8F5F2',
+    fontWeight: '600',
+  },
+  introContainer: {
+    flex: 1,
+    paddingHorizontal: 32,
+    paddingTop: 40,
+    paddingBottom: 20,
+    justifyContent: 'center',
+  },
+  introText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 18,
+    lineHeight: 28,
+    color: '#212121',
+    textAlign: 'center',
+  },
+  introButtonContainer: {
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+  },
+  introButton: {
+    backgroundColor: '#212121',
+    borderWidth: 3,
+    borderColor: '#212121',
+    borderRadius: 25,
+    paddingVertical: 18,
+    paddingHorizontal: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  introButtonText: {
+    fontFamily: 'Lora-Regular',
+    fontSize: 20,
     color: '#F8F5F2',
     fontWeight: '600',
   },

@@ -2,6 +2,7 @@ export interface ReflectionModule {
   id: string;
   title: string;
   prompts: ReflectionPrompt[];
+  introText?: string;
 }
 
 export interface ReflectionPrompt {
@@ -75,6 +76,7 @@ export const MODULES: ReflectionModule[] = [
   {
     id: 'partner1-2026',
     title: 'Partner 1. 2026 year.',
+    introText: 'This is a chance to set your own individual goals for the year and share them with each other.',
     prompts: [
       { id: 'career', label: 'Career', value: '' },
       { id: 'people-time', label: 'People you spent the most time with', value: '' },
@@ -95,6 +97,7 @@ export const MODULES: ReflectionModule[] = [
   {
     id: 'partner2-2026',
     title: 'Partner 2. 2026 year.',
+    introText: 'This is a chance to set your own individual goals for the year and share them with each other.',
     prompts: [
       { id: 'career', label: 'Career', value: '' },
       { id: 'people-time', label: 'People you spent the most time with', value: '' },
@@ -115,6 +118,7 @@ export const MODULES: ReflectionModule[] = [
   {
     id: 'together-2026',
     title: 'Together. 2026 year.',
+    introText: '2026 is going to be great! Everything you plan right now is just a teaser for something bigger and more exciting.\n\nTogether, imagine the ideal picture of your next year. What will make this year special for you? What changes do you want, and how might they shape your relationship? Don\'t let yourselves use the word "but," and don\'t be afraid to dream.',
     prompts: [
       { id: 'shared-experiences', label: 'Shared experiences', value: '' },
       { id: 'favorite-moments', label: 'Favorite moments', value: '' },
