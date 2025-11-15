@@ -32,10 +32,15 @@ export default function ReflectionScreen() {
   useEffect(() => {
     const foundModule = MODULES.find((m) => m.id === moduleId);
     if (foundModule) {
+      // If module has sections, redirect to menu
+      if (foundModule.sections) {
+        router.replace(`/reflection/menu/${moduleId}`);
+        return;
+      }
       setModule(foundModule);
       loadAnswers(foundModule.id);
     }
-  }, [moduleId]);
+  }, [moduleId, router]);
 
   const loadAnswers = async (modId: string) => {
     const data = await loadReflectionData();
@@ -50,7 +55,7 @@ export default function ReflectionScreen() {
   };
 
   const handleNext = () => {
-    if (module && currentQuestionIndex < module.prompts.length - 1) {
+    if (module && module.prompts && currentQuestionIndex < module.prompts.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     }
   };
@@ -61,11 +66,15 @@ export default function ReflectionScreen() {
     }
   };
 
+  const getTotalPrompts = (): number => {
+    return module?.prompts?.length || 0;
+  };
+
   const handleComplete = () => {
     router.back();
   };
 
-  if (!fontsLoaded || !module) {
+  if (!fontsLoaded || !module || !module.prompts) {
     return null;
   }
 
@@ -109,9 +118,14 @@ export default function ReflectionScreen() {
     );
   }
 
+  const totalPrompts = getTotalPrompts();
+  if (!module.prompts || totalPrompts === 0) {
+    return null;
+  }
+
   const currentPrompt: ReflectionPrompt = module.prompts[currentQuestionIndex];
   const isFirstQuestion = currentQuestionIndex === 0;
-  const isLastQuestion = currentQuestionIndex === module.prompts.length - 1;
+  const isLastQuestion = currentQuestionIndex === totalPrompts - 1;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -133,21 +147,12 @@ export default function ReflectionScreen() {
           <View style={styles.headerTextContainer}>
             <Text style={styles.title}>{module.title}</Text>
             <Text style={styles.questionCounter}>
-              {currentQuestionIndex + 1} / {module.prompts.length}
+              {currentQuestionIndex + 1} / {totalPrompts}
             </Text>
           </View>
         </View>
 
         <View style={styles.contentContainer}>
-          {currentPrompt.heading && (
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionHeading}>{currentPrompt.heading}</Text>
-              {currentPrompt.subheading && (
-                <Text style={styles.sectionSubheading}>{currentPrompt.subheading}</Text>
-              )}
-            </View>
-          )}
-
           <Text style={styles.promptLabel}>{currentPrompt.label}</Text>
 
           <TextInput
@@ -271,24 +276,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     paddingTop: 8,
-  },
-  sectionHeader: {
-    marginBottom: 24,
-    paddingVertical: 16,
-    borderBottomWidth: 2,
-    borderBottomColor: '#212121',
-  },
-  sectionHeading: {
-    fontFamily: 'Lora-Regular',
-    fontSize: 26,
-    color: '#212121',
-    marginBottom: 6,
-  },
-  sectionSubheading: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 16,
-    color: '#212121',
-    opacity: 0.7,
   },
   promptLabel: {
     fontFamily: 'Lora-Regular',

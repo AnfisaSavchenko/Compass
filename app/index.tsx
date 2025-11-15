@@ -1,18 +1,32 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
 import CompassGraphic from '@/components/CompassGraphic';
+import { isSetupCompleted } from '@/utils/storage';
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const [isChecking, setIsChecking] = useState(true);
 
   const [fontsLoaded] = useFonts({
     'Lora-Regular': require('../assets/fonts/Lora-Regular.ttf'),
     'Inter-Regular': require('../assets/fonts/Inter-Regular.ttf'),
   });
 
-  if (!fontsLoaded) {
+  useEffect(() => {
+    const checkSetup = async () => {
+      const completed = await isSetupCompleted();
+      if (completed) {
+        router.replace('/hub');
+      } else {
+        setIsChecking(false);
+      }
+    };
+    checkSetup();
+  }, [router]);
+
+  if (!fontsLoaded || isChecking) {
     return null;
   }
 
@@ -36,7 +50,7 @@ export default function WelcomeScreen() {
           styles.button,
           pressed && styles.buttonPressed,
         ]}
-        onPress={() => router.push('/hub')}
+        onPress={() => router.push('/setup')}
       >
         <Text style={styles.buttonText}>Begin</Text>
       </Pressable>
