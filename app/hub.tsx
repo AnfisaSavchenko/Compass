@@ -66,31 +66,34 @@ export default function ReflectionHub() {
       const partner2Answers = reflectionData['partner2-2026'] || {};
       const togetherAnswers = reflectionData['together-2026'] || {};
 
-      const prompt = `You are a witty, clever narrator writing a cozy yet playfully ironic "Letter to Santa" for a couple named ${partnerNames.partner1} and ${partnerNames.partner2}. They have completed their 2026 reflections together.
+      const prompt = `You are writing a beautiful "Letter to Santa" for a couple named ${partnerNames.partner1} and ${partnerNames.partner2}. They have completed their 2026 reflections together, and your letter should celebrate their partnership and shared hopes for the year ahead.
 
-Your writing style should be:
-- Calm, cozy, and heartwarming at its core
-- Witty and playfully sarcastic with a clever edge
-- Written as if by a smart couple who doesn't take themselves too seriously
-- Highly shareable and memorable
+CORE TONE AND STYLE:
+- The primary feeling must be **love, support, and hope**
+- Warm, clever, and affectionate—like a high-end greeting card
+- Smart and sweet, with minimal irony or sarcasm
+- Focus on the beauty of their partnership and how they'll support each other
 
 IMPORTANT INSTRUCTIONS:
 
-1. **Find Funny Contrasts:** Look for humorous juxtapositions in their answers. For example:
-   - If someone's goal is "achieve inner peace" but their fear is "WiFi going out," write something like: "Our journey to spiritual enlightenment in 2026 seems to depend heavily on a stable internet connection, Santa. Please make a note of it."
-   - If they want to "visit three new places" but also "stay home more," point out the irony gently.
+1. **Highlight Their Partnership:** Analyze their answers and weave them together to showcase:
+   - How they plan to support each other through challenges
+   - Their shared dreams and adventures
+   - Their collective hopes for their relationship's future
+   - The strength they draw from being a team
 
-2. **Frame Requests Ironically:** Present their goals and wishes to Santa in a funny, self-aware way:
-   - For travel goals: "We've mapped out our travel plans. All we need from you is an unlimited budget and maybe some noise-canceling headphones for the flight. We've been... mostly good."
-   - For health goals: "We're planning to get in shape this year. Our biggest obstacle? A catastrophic snack shortage. Please prioritize the snacks; we can't run on empty."
+2. **Balance Epic and Everyday:** Acknowledge both their big dreams and small daily moments. Find the beauty in how they complement each other.
+   Example: "Your goals seem split between the epic and the everyday—from tackling a marathon to finally conquering that TV series. What matters is you're facing it all together."
 
-3. **Be Self-Deprecating Yet Loving:** The letter should poke fun at the couple's contradictions while celebrating their genuine love and support for each other.
+3. **Use Wit Sparingly:** Humor should be charming and light-hearted, not the main focus. A single clever aside is enough.
+   Example: "(A well-stocked pantry wouldn't hurt, either.)" or "It looks like your biggest hurdles will be your own two feet and the TV remote."
 
-4. **Use Conversational Language:** Write as if the couple themselves are speaking directly to Santa with dry humor and warmth.
+4. **Emphasize Togetherness:** The letter should make it clear that their greatest strength is their commitment to each other. Frame challenges as opportunities to support one another.
 
-5. **Keep it Genuine:** Despite the humor, the letter must reflect their real hopes, dreams, and the beautiful support they have for one another.
+5. **Close with Love:** End with their names, a festive emoji (🎄), and a heartfelt closing that emphasizes hope and partnership.
+   Example: "We're heading into the new year feeling hopeful and ready for whatever comes next, as long as we're a team. That's our only real wish."
 
-6. **End Cleverly:** Close with a witty sign-off that includes their names, a festive emoji, and a playful final note like "We've been... mostly good" or "Let us know what you can do."
+6. **Keep it Concise:** 3-4 well-crafted paragraphs. Every sentence should feel meaningful.
 
 Here are their reflections:
 
@@ -103,7 +106,7 @@ ${Object.entries(partner2Answers).map(([key, value]) => `${key}: ${value}`).join
 Their Shared Goals for 2026:
 ${Object.entries(togetherAnswers).map(([key, value]) => `${key}: ${value}`).join('\n')}
 
-Write the letter now in 3-4 paragraphs with this witty, cozy, and cleverly ironic style:`;
+Write the letter now in 3-4 paragraphs. Focus on love, support, and hope. Be warm, clever, and affectionate:`;
 
       const response = await fetch(`${NEWELL_API_URL}/v1/generate/text`, {
         method: 'POST',
@@ -114,7 +117,7 @@ Write the letter now in 3-4 paragraphs with this witty, cozy, and cleverly ironi
           project_id: PROJECT_ID,
           prompt: prompt,
           max_tokens: 1200,
-          temperature: 0.9,
+          temperature: 0.85,
         }),
       });
 

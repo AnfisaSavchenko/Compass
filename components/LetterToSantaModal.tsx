@@ -69,7 +69,7 @@ export default function LetterToSantaModal({
 
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>🎅 Letter from Santa</Text>
+          <Text style={styles.headerTitle}>Letter to Santa</Text>
           <Pressable
             style={({ pressed }) => [
               styles.closeButton,
