@@ -66,15 +66,31 @@ export default function ReflectionHub() {
       const partner2Answers = reflectionData['partner2-2026'] || {};
       const togetherAnswers = reflectionData['together-2026'] || {};
 
-      const prompt = `You are Santa Claus writing a warm, personal, and festive letter to a couple named ${partnerNames.partner1} and ${partnerNames.partner2}. They have completed their 2026 reflections together.
+      const prompt = `You are a witty, clever narrator writing a cozy yet playfully ironic "Letter to Santa" for a couple named ${partnerNames.partner1} and ${partnerNames.partner2}. They have completed their 2026 reflections together.
 
-Based on their reflections for 2026, write a heartfelt letter from Santa that:
-1. Acknowledges their individual goals and dreams
-2. Celebrates their shared vision for the year
-3. Offers encouragement and wisdom
-4. Has a warm, festive, and slightly magical tone
-5. Is 3-4 paragraphs long
-6. Ends with Santa's signature
+Your writing style should be:
+- Calm, cozy, and heartwarming at its core
+- Witty and playfully sarcastic with a clever edge
+- Written as if by a smart couple who doesn't take themselves too seriously
+- Highly shareable and memorable
+
+IMPORTANT INSTRUCTIONS:
+
+1. **Find Funny Contrasts:** Look for humorous juxtapositions in their answers. For example:
+   - If someone's goal is "achieve inner peace" but their fear is "WiFi going out," write something like: "Our journey to spiritual enlightenment in 2026 seems to depend heavily on a stable internet connection, Santa. Please make a note of it."
+   - If they want to "visit three new places" but also "stay home more," point out the irony gently.
+
+2. **Frame Requests Ironically:** Present their goals and wishes to Santa in a funny, self-aware way:
+   - For travel goals: "We've mapped out our travel plans. All we need from you is an unlimited budget and maybe some noise-canceling headphones for the flight. We've been... mostly good."
+   - For health goals: "We're planning to get in shape this year. Our biggest obstacle? A catastrophic snack shortage. Please prioritize the snacks; we can't run on empty."
+
+3. **Be Self-Deprecating Yet Loving:** The letter should poke fun at the couple's contradictions while celebrating their genuine love and support for each other.
+
+4. **Use Conversational Language:** Write as if the couple themselves are speaking directly to Santa with dry humor and warmth.
+
+5. **Keep it Genuine:** Despite the humor, the letter must reflect their real hopes, dreams, and the beautiful support they have for one another.
+
+6. **End Cleverly:** Close with a witty sign-off that includes their names, a festive emoji, and a playful final note like "We've been... mostly good" or "Let us know what you can do."
 
 Here are their reflections:
 
@@ -87,7 +103,7 @@ ${Object.entries(partner2Answers).map(([key, value]) => `${key}: ${value}`).join
 Their Shared Goals for 2026:
 ${Object.entries(togetherAnswers).map(([key, value]) => `${key}: ${value}`).join('\n')}
 
-Write the letter now:`;
+Write the letter now in 3-4 paragraphs with this witty, cozy, and cleverly ironic style:`;
 
       const response = await fetch(`${NEWELL_API_URL}/v1/generate/text`, {
         method: 'POST',
@@ -97,8 +113,8 @@ Write the letter now:`;
         body: JSON.stringify({
           project_id: PROJECT_ID,
           prompt: prompt,
-          max_tokens: 1000,
-          temperature: 0.8,
+          max_tokens: 1200,
+          temperature: 0.9,
         }),
       });
 
