@@ -8,6 +8,7 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useFonts } from 'expo-font';
@@ -23,6 +24,7 @@ export default function SectionScreen() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<{ [key: string]: string }>({});
   const [isFocused, setIsFocused] = useState(false);
+  const [focusedTripleIndex, setFocusedTripleIndex] = useState<number | null>(null);
   const [showIntro, setShowIntro] = useState(true);
 
   const [fontsLoaded] = useFonts({
@@ -69,6 +71,33 @@ export default function SectionScreen() {
   const handleComplete = () => {
     // Navigate back to the module menu
     router.back();
+  };
+
+  // Check if current question is in Triples section
+  const isTripleQuestion = () => {
+    return sectionId === 'triples' && moduleId === 'together-2026';
+  };
+
+  // Get triple answer parts (split by newlines or use array)
+  const getTripleAnswers = (promptId: string): [string, string, string] => {
+    const answer = answers[promptId] || '';
+    const parts = answer.split('\n|||TRIPLE_SEPARATOR|||\n');
+    return [
+      parts[0] || '',
+      parts[1] || '',
+      parts[2] || '',
+    ];
+  };
+
+  // Handle triple answer change
+  const handleTripleAnswerChange = async (promptId: string, index: number, text: string) => {
+    const currentAnswers = getTripleAnswers(promptId);
+    currentAnswers[index] = text;
+    const combinedAnswer = currentAnswers.join('\n|||TRIPLE_SEPARATOR|||\n');
+    setAnswers((prev) => ({ ...prev, [promptId]: combinedAnswer }));
+    if (moduleId) {
+      await updatePromptAnswer(moduleId as string, promptId, combinedAnswer);
+    }
   };
 
   if (!fontsLoaded || !module || !section) {
@@ -144,24 +173,59 @@ export default function SectionScreen() {
           </View>
         </View>
 
-        <View style={styles.contentContainer}>
-          <Text style={styles.promptLabel}>{currentPrompt.label}</Text>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.contentContainer}>
+            <Text style={styles.promptLabel}>{currentPrompt.label}</Text>
 
-          <TextInput
-            style={[styles.textInput, isFocused && styles.textInputFocused]}
-            value={answers[currentPrompt.id] || ''}
-            onChangeText={(text) => handleAnswerChange(currentPrompt.id, text)}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            placeholder="Your thoughts here..."
-            placeholderTextColor="#A0A0A0"
-            multiline
-            numberOfLines={10}
-            textAlignVertical="top"
-            returnKeyType="default"
-            blurOnSubmit={false}
-          />
-        </View>
+            {isTripleQuestion() ? (
+              // Triple inputs for Triples section
+              <View style={styles.tripleInputsContainer}>
+                {[0, 1, 2].map((index) => {
+                  const tripleAnswers = getTripleAnswers(currentPrompt.id);
+                  return (
+                    <View key={index} style={styles.tripleInputWrapper}>
+                      <Text style={styles.tripleInputLabel}>{index + 1}.</Text>
+                      <TextInput
+                        style={[
+                          styles.tripleInput,
+                          focusedTripleIndex === index && styles.tripleInputFocused,
+                        ]}
+                        value={tripleAnswers[index]}
+                        onChangeText={(text) => handleTripleAnswerChange(currentPrompt.id, index, text)}
+                        onFocus={() => setFocusedTripleIndex(index)}
+                        onBlur={() => setFocusedTripleIndex(null)}
+                        placeholder={`Item ${index + 1}`}
+                        placeholderTextColor="#A0A0A0"
+                        returnKeyType="next"
+                      />
+                    </View>
+                  );
+                })}
+              </View>
+            ) : (
+              // Single input for all other questions
+              <TextInput
+                style={[styles.textInput, isFocused && styles.textInputFocused]}
+                value={answers[currentPrompt.id] || ''}
+                onChangeText={(text) => handleAnswerChange(currentPrompt.id, text)}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                placeholder="Your thoughts here..."
+                placeholderTextColor="#A0A0A0"
+                multiline
+                numberOfLines={10}
+                textAlignVertical="top"
+                returnKeyType="default"
+                blurOnSubmit={false}
+              />
+            )}
+          </View>
+        </ScrollView>
 
         <View style={styles.navigationContainer}>
           <Pressable
@@ -264,10 +328,16 @@ const styles = StyleSheet.create({
     color: '#212121',
     opacity: 0.6,
   },
-  contentContainer: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  contentContainer: {
     paddingHorizontal: 24,
     paddingTop: 8,
+    paddingBottom: 20,
   },
   promptLabel: {
     fontFamily: 'Lora-Regular',
@@ -377,5 +447,35 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: '#F8F5F2',
     fontWeight: '600',
+  },
+  tripleInputsContainer: {
+    gap: 16,
+  },
+  tripleInputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  tripleInputLabel: {
+    fontFamily: 'Lora-Regular',
+    fontSize: 20,
+    color: '#212121',
+    fontWeight: '600',
+    width: 30,
+  },
+  tripleInput: {
+    flex: 1,
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    color: '#212121',
+    backgroundColor: '#F8F5F2',
+    borderWidth: 3,
+    borderColor: '#212121',
+    borderRadius: 20,
+    padding: 16,
+    minHeight: 56,
+  },
+  tripleInputFocused: {
+    borderWidth: 4,
   },
 });
