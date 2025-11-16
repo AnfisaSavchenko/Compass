@@ -199,8 +199,6 @@ export default function SectionScreen() {
                         onChangeText={(text) => handleTripleAnswerChange(currentPrompt.id, index, text)}
                         onFocus={() => setFocusedTripleIndex(index)}
                         onBlur={() => setFocusedTripleIndex(null)}
-                        placeholder={`Item ${index + 1}`}
-                        placeholderTextColor="#A0A0A0"
                         returnKeyType="next"
                       />
                     </View>
